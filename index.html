@@ -797,7 +797,7 @@
     const localDeleteAccount = deleteAccount;
     const localEditRemark = editRemark;
     generateAndSave = async function() {
-        if (!syncMode()) { showToast('请先登录'); showLogin(); return; }
+        if (!syncMode()) { localGenerateAndSave(); return; }
         const clean = cleanSecret(document.getElementById('secretInput').value);
         if (!clean) { showToast('请输入密钥'); return; }
         try { OTPAuth.Secret.fromBase32(clean); } catch(e) { showToast('非法的 Base32 密钥格式，请检查'); return; }
@@ -958,7 +958,22 @@
         return out;
     }
     async function importEntries(list) {
-        if (!syncMode()) { showToast('请先登录'); showLogin(); return; }
+        if (!syncMode()) {
+            // 本地模式：导入到本浏览器历史，不走云端
+            let imported = 0, skipped = 0, failed = 0;
+            const history = getHistory();
+            for (const e of list) {
+                try { OTPAuth.Secret.fromBase32(e.secret); } catch (err) { failed++; continue; }
+                if (history.some(h => h.secret === e.secret)) { skipped++; continue; }
+                const label = (e.label && e.label.trim()) ? e.label.trim() : '账号 ' + (history.length + 1);
+                history.push({ id: Date.now().toString() + imported, remark: label, secret: e.secret });
+                imported++;
+            }
+            saveHistory(history);
+            updateTOTP();
+            showToast('导入完成：新增 ' + imported + ' 条，跳过 ' + skipped + ' 条重复' + (failed > 0 ? '，' + failed + ' 条无效' : ''));
+            return;
+        }
         let imported = 0, skipped = 0, failed = 0, expired = false;
         for (const e of list) {
             try { OTPAuth.Secret.fromBase32(e.secret); } catch (err) { failed++; continue; }
@@ -992,7 +1007,18 @@
     function closePasteModal() { hideV5('pasteModal'); }
     async function addSecretToVault(clean, remark) {
         const label = remark && remark.trim() ? remark.trim() : '账号 ' + (syncCache.length + 1);
-        if (!syncMode()) { showToast('请先登录'); showLogin(); return null; }
+        if (!syncMode()) {
+            // 本地模式：保存到本浏览器历史，不走云端
+            const history = getHistory();
+            const localLabel = remark && remark.trim() ? remark.trim() : '账号 ' + (history.length + 1);
+            const newId = Date.now().toString();
+            if (!history.some(h => h.secret === clean)) {
+                history.push({ id: newId, remark: localLabel, secret: clean });
+                saveHistory(history);
+            }
+            updateTOTP();
+            return { id: newId, localId: null, remark: localLabel, secret: clean };
+        }
         try {
             const created = await apiFetch('/api/vault', 'POST', { label: label, secret: clean });
             const entry = { id: created.id, localId: newLocalId(), remark: created.label, secret: clean };
@@ -1009,7 +1035,7 @@
         if (!clean) { showToast('请输入密钥'); return; }
         try { OTPAuth.Secret.fromBase32(clean); } catch (e) { showToast('非法的 Base32 密钥格式，请检查'); return; }
         const entry = await addSecretToVault(clean, remark);
-        if (entry) { closePasteModal(); document.getElementById('pasteSecret').value = ''; document.getElementById('pasteRemark').value = ''; showToast(offlineMode ? '已保存到本机，联网后自动同步' : '已保存到云端'); }
+        if (entry) { closePasteModal(); document.getElementById('pasteSecret').value = ''; document.getElementById('pasteRemark').value = ''; showToast(!syncMode() ? '已保存到本机' : (offlineMode ? '已保存到本机，联网后自动同步' : '已保存到云端')); }
     }
     let currentEntryLocalId = '';
     function openEntryModal(localId) {
@@ -1030,7 +1056,23 @@
     function renderMobileList() {
         const listEl = document.getElementById('mobileList'); if (!listEl) return;
         listEl.innerHTML = '';
-        if (!syncMode()) return;
+        if (!syncMode()) {
+            // 本地模式：手机竖排列表读本浏览器历史
+            const history = getHistory();
+            if (history.length === 0) { listEl.innerHTML = "<div style='color: #999; text-align: center; padding: 20px 0;'>还没有账号，先在上方输入密钥生成一条</div>"; return; }
+            [...history].reverse().forEach(item => {
+                const div = document.createElement('div'); div.className = 'mobile-item';
+                div.innerHTML = '<div class="mi-left"><div class="mi-remark"></div><div class="mi-code">------</div></div><div class="mi-ring"><div class="mi-radar"></div><svg width="64" height="64"><circle cx="32" cy="32" r="26" stroke="#f0f0f0" stroke-width="5" fill="transparent"/><circle class="mi-ring-prog" cx="32" cy="32" r="26" stroke="#ff0055" stroke-width="5" fill="transparent" stroke-linecap="round"/></svg><div class="mi-sec-wrap"><div class="mi-sec">30</div><span class="mi-sec-unit">秒</span></div></div>';
+                div.querySelector('.mi-remark').innerText = item.remark;
+                const codeEl = div.querySelector('.mi-code');
+                codeEl.onclick = (ev) => { ev.stopPropagation(); copyToClipboard(totpForSecret(item.secret), '验证码已复制'); };
+                div.onclick = () => useAccount(item.secret);
+                div.dataset.localId = item.id;
+                listEl.appendChild(div);
+            });
+            updateMobileCodes();
+            return;
+        }
         if (syncCache.length === 0) { listEl.innerHTML = "<div style='color: #999; text-align: center; padding: 20px 0;'>还没有账号，点右上角 + 添加</div>"; return; }
         [...syncCache].reverse().forEach(item => {
             const div = document.createElement('div'); div.className = 'mobile-item';
@@ -1052,7 +1094,7 @@
         const epoch = Math.floor(Date.now() / 1000); const remaining = 30 - (epoch % 30);
         const circ = 2 * Math.PI * 26;
         listEl.querySelectorAll('.mobile-item').forEach(div => {
-            const item = syncCache.find(x => x.localId === div.dataset.localId); if (!item) return;
+            const item = syncMode() ? syncCache.find(x => x.localId === div.dataset.localId) : getHistory().find(h => h.id === div.dataset.localId); if (!item) return;
             const codeEl = div.querySelector('.mi-code'); if (codeEl) codeEl.innerText = totpForSecret(item.secret);
             const prog = div.querySelector('.mi-ring-prog'); if (prog) { prog.style.strokeDasharray = circ; prog.style.strokeDashoffset = circ - (remaining / 30) * circ; }
             const sec = div.querySelector('.mi-sec'); if (sec) sec.innerText = remaining;
@@ -1148,7 +1190,7 @@
         if (!parsed) { showToast('这个二维码不是 2FA 密钥'); return; }
         try { OTPAuth.Secret.fromBase32(parsed.secret); } catch (e) { showToast('二维码里的密钥格式不对'); return; }
         const entry = await addSecretToVault(parsed.secret, parsed.label);
-        if (entry) showToast(offlineMode ? '已保存到本机，联网后自动同步' : '已保存到云端');
+        if (entry) showToast(!syncMode() ? '已保存到本机' : (offlineMode ? '已保存到本机，联网后自动同步' : '已保存到云端'));
     }
     function parseOtpAuth(text) {
         try {
