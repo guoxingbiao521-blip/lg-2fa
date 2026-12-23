@@ -1199,7 +1199,8 @@
             const secret = (u.searchParams.get('secret') || '').replace(/\s+/g, '').toUpperCase();
             if (!secret) return null;
             const issuer = u.searchParams.get('issuer') || '';
-            const account = decodeURIComponent(u.pathname.replace(/^\//, ''));
+            let account = decodeURIComponent(u.pathname.replace(/^\//, ''));
+            if (issuer && account.toLowerCase().startsWith(issuer.toLowerCase() + ':')) account = account.slice(issuer.length + 1).trim();
             const label = issuer && account ? issuer + ' ' + account : (account || issuer || '');
             return { secret: secret, label: label };
         } catch (e) { return null; }
@@ -1235,12 +1236,12 @@
         <div style="background: rgba(255,0,85,0.05); border: 1px solid rgba(255,0,85,0.15); border-radius: 14px; padding: 16px; margin-bottom: 12px;">
             <div style="font-weight: bold; font-size: 16px;">💻 Windows 桌面版 v1.0.18 · 106 MB</div>
             <p style="color: #666; font-size: 13px; line-height: 1.6; margin: 8px 0 12px;">安装程序，双击按提示安装即可。安装前请先完全退出旧解压版（托盘右键退出）；装好后旧解压文件夹可以手动删除，账号和记录都保留。</p>
-            <a href="https://guo.roselg.xyz/downloads/LG-2FA-win-v118-setup.exe" style="display: block; text-align: center; background: linear-gradient(135deg,#ff0055,#e6004c); color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: bold;">⬇️ 下载 Windows 版</a>
+            <a href="https://guo.roselg.xyz/downloads/LG-2FA-win-v119-setup.exe" style="display: block; text-align: center; background: linear-gradient(135deg,#ff0055,#e6004c); color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: bold;">⬇️ 下载 Windows 版</a>
         </div>
         <div style="background: rgba(255,0,85,0.05); border: 1px solid rgba(255,0,85,0.15); border-radius: 14px; padding: 16px; margin-bottom: 12px;">
             <div style="font-weight: bold; font-size: 16px;">📱 安卓手机版 v1.0.13 · 3.4 MB</div>
             <p style="color: #666; font-size: 13px; line-height: 1.6; margin: 8px 0 12px;">APK 安装包，安装时请允许“安装未知应用”。本次只改了手机端图标（改成跟电脑端一样），签名没变，直接覆盖安装即可，不用卸载，登录状态也保留。</p>
-            <a href="https://guo.roselg.xyz/downloads/LG-2FA-android-v113.apk" style="display: block; text-align: center; background: linear-gradient(135deg,#e6004c,#b3003b); color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: bold; box-shadow: 0 4px 12px rgba(255,0,85,0.35);">⬇️ 下载安卓版</a>
+            <a href="https://guo.roselg.xyz/downloads/LG-2FA-android-v114.apk" style="display: block; text-align: center; background: linear-gradient(135deg,#e6004c,#b3003b); color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: bold; box-shadow: 0 4px 12px rgba(255,0,85,0.35);">⬇️ 下载安卓版</a>
         </div>
         <div style="background: rgba(255,0,85,0.05); border: 1px solid rgba(255,0,85,0.15); border-radius: 14px; padding: 16px; margin-bottom: 12px;">
             <div style="font-weight: bold; font-size: 16px;">🍎 Mac 桌面版 v1.0.18</div>
