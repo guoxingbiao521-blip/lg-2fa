@@ -3,6 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+    /* 主题模式（白天/夜间/跟随系统）：尽早应用，避免闪白。默认跟随系统 */
+    (function(){try{var m=localStorage.getItem('lg2fa_theme')||'system';if(['light','dark','system'].indexOf(m)<0)m='system';var dark=m==='dark'||(m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme-mode',m);document.documentElement.setAttribute('data-theme',dark?'dark':'light');}catch(e){}})();
+    </script>
     <title>免费在线2FA验证器 | LG筑梦电子2FA验证中心</title>
     <meta name="description" content="LG筑梦电子2FA验证中心：免费在线2FA验证器，网页版两步验证工具，支持TOTP动态口令生成、扫码添加、云端同步与本地使用，另有Windows与安卓客户端。">
     <meta name="keywords" content="2FA,在线2FA生成器,网页版2FA验证器,免费两步验证工具,谷歌验证器网页版,双重验证,TOTP,动态口令,筑梦电子2FA">
@@ -252,9 +256,67 @@
             .container .header-text p { font-size: 0.8rem; letter-spacing: 2px; }
             #topBar { width: 100%; }
         }
+
+        /* --- 主题模式：白天 / 夜间 / 跟随系统（2026-12-31 新增） --- */
+        #themeSwitch { position: fixed; top: 14px; right: 14px; z-index: 2500; max-width: calc(100vw - 20px); overflow: hidden; display: flex; gap: 2px; background: var(--panel-bg); backdrop-filter: blur(10px); border: 1px solid var(--border-light); border-radius: 999px; padding: 3px; box-shadow: var(--shadow-soft); }
+        #themeSwitch button { border: none; background: transparent; color: var(--text-gray); font-size: 0.82rem; font-weight: bold; padding: 6px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+        #themeSwitch button.active { background: var(--rose-main); color: #fff; box-shadow: var(--glow-rose); }
+        @media (max-width: 768px) { #themeSwitch { top: 10px; right: 10px; } #themeSwitch button { padding: 5px 9px; font-size: 0.78rem; } }
+        html[data-theme="dark"] {
+            --rose-bg: rgba(255, 0, 85, 0.14);
+            --bg-page: #141318;
+            --panel-bg: rgba(32, 30, 38, 0.88);
+            --text-dark: #f2f0f4;
+            --text-gray: #b8b3c0;
+            --border-light: rgba(255, 0, 85, 0.35);
+            --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.45);
+            color-scheme: dark;
+        }
+        html[data-theme="dark"] body { background-image: linear-gradient(rgba(255,0,85,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,0,85,0.05) 1px, transparent 1px); }
+        html[data-theme="dark"] .input-section input,
+        html[data-theme="dark"] .modal-input,
+        html[data-theme="dark"] #loginScreen input,
+        html[data-theme="dark"] #authModal input,
+        html[data-theme="dark"] .v5-modal input { background: rgba(20, 19, 24, 0.85); color: var(--text-dark); border-color: rgba(255, 0, 85, 0.4); }
+        html[data-theme="dark"] .input-section input::placeholder,
+        html[data-theme="dark"] .modal-input::placeholder,
+        html[data-theme="dark"] #loginScreen input::placeholder,
+        html[data-theme="dark"] #authModal input::placeholder,
+        html[data-theme="dark"] .v5-modal input::placeholder { color: #8a8496; }
+        html[data-theme="dark"] .code-container,
+        html[data-theme="dark"] .timer-container { background: linear-gradient(145deg, #232129, #1b1a21); border-color: rgba(255,0,85,0.25); }
+        html[data-theme="dark"] .progress-ring__circle_bg { stroke: #33303c; }
+        html[data-theme="dark"] .history-item { background: #232129; border-color: #35323f; }
+        html[data-theme="dark"] .history-actions button { background: #2b2933; border-color: #3d3a48; color: var(--text-gray); }
+        html[data-theme="dark"] .history-actions button:hover { background: #33313e; border-color: var(--rose-main); color: var(--rose-light); }
+        html[data-theme="dark"] .history-actions .btn-use { background: var(--rose-bg); color: var(--rose-light); }
+        html[data-theme="dark"] .history-actions .btn-use:hover { background: var(--rose-main); color: #fff; }
+        html[data-theme="dark"] #toast { background: #232129; color: var(--rose-light); }
+        html[data-theme="dark"] .modal-overlay,
+        html[data-theme="dark"] #authModal,
+        html[data-theme="dark"] .v5-modal { background: rgba(10, 9, 13, 0.72); }
+        html[data-theme="dark"] .modal-box { background: #201e26; }
+        html[data-theme="dark"] .modal-btn-cancel { background: #2b2933; color: var(--text-gray); }
+        html[data-theme="dark"] .modal-btn-cancel:hover { background: #35323f; }
+        html[data-theme="dark"] #syncBar button,
+        html[data-theme="dark"] #authModal .auth-btn.secondary,
+        html[data-theme="dark"] .v5-modal .menu-btn.secondary { background: #232129; color: var(--rose-light); }
+        html[data-theme="dark"] .v5-modal .menu-btn.danger { background: #232129; }
+        html[data-theme="dark"] #scanCancel { background: #232129; color: var(--rose-light); }
+        html[data-theme="dark"] #webLocalNotice { color: #ff8fab !important; }
+        html[data-theme="dark"] section[style] { color: #b8b3c0 !important; }
+        html[data-theme="dark"] #client-download-modal > div { background: #201e26 !important; color: #f2f0f4 !important; }
+        html[data-theme="dark"] #client-download-modal button[onclick="hideClientDownload()"] { background: #2b2933 !important; color: #b8b3c0 !important; border-color: #3d3a48 !important; }
+        html[data-theme="dark"] button[onclick="backupLocalHistory()"] { background: #232129 !important; color: var(--rose-light) !important; }
     </style>
 </head>
 <body>
+    <!-- 主题模式切换：白天 / 夜间 / 跟随系统 -->
+    <div id="themeSwitch" role="group" aria-label="主题模式">
+        <button type="button" data-theme-btn="light" onclick="setThemeMode('light')">白天</button>
+        <button type="button" data-theme-btn="dark" onclick="setThemeMode('dark')">夜间</button>
+        <button type="button" data-theme-btn="system" onclick="setThemeMode('system')">跟随系统</button>
+    </div>
 
     <!-- 全局居中吐司提示 -->
     <div id="toast">提示信息</div>
@@ -1236,12 +1298,12 @@
         <div style="background: rgba(255,0,85,0.05); border: 1px solid rgba(255,0,85,0.15); border-radius: 14px; padding: 16px; margin-bottom: 12px;">
             <div style="font-weight: bold; font-size: 16px;">💻 Windows 桌面版 v1.0.18 · 106 MB</div>
             <p style="color: #666; font-size: 13px; line-height: 1.6; margin: 8px 0 12px;">安装程序，双击按提示安装即可。安装前请先完全退出旧解压版（托盘右键退出）；装好后旧解压文件夹可以手动删除，账号和记录都保留。</p>
-            <a href="https://guo.roselg.xyz/downloads/LG-2FA-win-v119-setup.exe" style="display: block; text-align: center; background: linear-gradient(135deg,#ff0055,#e6004c); color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: bold;">⬇️ 下载 Windows 版</a>
+            <a href="https://guo.roselg.xyz/downloads/LG-2FA-win-v120-setup.exe" style="display: block; text-align: center; background: linear-gradient(135deg,#ff0055,#e6004c); color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: bold;">⬇️ 下载 Windows 版</a>
         </div>
         <div style="background: rgba(255,0,85,0.05); border: 1px solid rgba(255,0,85,0.15); border-radius: 14px; padding: 16px; margin-bottom: 12px;">
             <div style="font-weight: bold; font-size: 16px;">📱 安卓手机版 v1.0.13 · 3.4 MB</div>
             <p style="color: #666; font-size: 13px; line-height: 1.6; margin: 8px 0 12px;">APK 安装包，安装时请允许“安装未知应用”。本次只改了手机端图标（改成跟电脑端一样），签名没变，直接覆盖安装即可，不用卸载，登录状态也保留。</p>
-            <a href="https://guo.roselg.xyz/downloads/LG-2FA-android-v114.apk" style="display: block; text-align: center; background: linear-gradient(135deg,#e6004c,#b3003b); color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: bold; box-shadow: 0 4px 12px rgba(255,0,85,0.35);">⬇️ 下载安卓版</a>
+            <a href="https://guo.roselg.xyz/downloads/LG-2FA-android-v115.apk" style="display: block; text-align: center; background: linear-gradient(135deg,#e6004c,#b3003b); color: #fff; text-decoration: none; padding: 12px; border-radius: 10px; font-weight: bold; box-shadow: 0 4px 12px rgba(255,0,85,0.35);">⬇️ 下载安卓版</a>
         </div>
         <div style="background: rgba(255,0,85,0.05); border: 1px solid rgba(255,0,85,0.15); border-radius: 14px; padding: 16px; margin-bottom: 12px;">
             <div style="font-weight: bold; font-size: 16px;">🍎 Mac 桌面版 v1.0.18</div>
@@ -1348,5 +1410,20 @@
         <h2 style="color:#b3003b;font-size:1.05rem;margin:0 0 8px;">为什么要用两步验证？</h2>
         <p style="margin:0;">只靠密码并不安全，密码一旦泄露账号就没了。开启两步验证后，即使密码被盗，没有你手上的动态口令也登不进去，是目前最简单有效的账号保护方式。</p>
     </section>
+    <script>
+    /* 主题模式切换逻辑：白天 / 夜间 / 跟随系统，选择存 localStorage */
+    function lgThemeMode() { try { var m = localStorage.getItem('lg2fa_theme') || 'system'; return ['light','dark','system'].indexOf(m) >= 0 ? m : 'system'; } catch (e) { return 'system'; } }
+    function applyThemeMode() {
+        var m = lgThemeMode();
+        var dark = m === 'dark' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme-mode', m);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        var btns = document.querySelectorAll('#themeSwitch button');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-theme-btn') === m);
+    }
+    function setThemeMode(m) { try { localStorage.setItem('lg2fa_theme', m); } catch (e) {} applyThemeMode(); }
+    if (window.matchMedia) { var lgMq = window.matchMedia('(prefers-color-scheme: dark)'); var lgMqFn = function() { if (lgThemeMode() === 'system') applyThemeMode(); }; if (lgMq.addEventListener) lgMq.addEventListener('change', lgMqFn); else if (lgMq.addListener) lgMq.addListener(lgMqFn); }
+    applyThemeMode();
+    </script>
 </body>
 </html>
